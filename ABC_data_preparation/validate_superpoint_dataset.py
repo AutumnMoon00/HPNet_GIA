@@ -25,8 +25,8 @@ def _majority(values: np.ndarray) -> tuple[int, int]:
     return int(ids[ix]), int(counts[ix])
 
 
-def validate_file(path: Path, source_path: Path | None = None,
-                  original_path: Path | None = None) -> dict:
+def read_validated_file(path: Path, source_path: Path | None = None,
+                        original_path: Path | None = None, *, allow_invalid_params=False) -> dict:
     path = Path(path)
     with h5py.File(path, "r") as f:
         extra = f["abcparts"]
@@ -39,12 +39,12 @@ def validate_file(path: Path, source_path: Path | None = None,
             raise ValueError("point2sp must be int32 with one row per original point")
         if source_ids.dtype != np.int32 or source_ids.shape != (m,):
             raise ValueError("source_superpoint_id must be int32 with one row per superpoint")
-        if np.any(point2sp < 0) or np.any(point2sp >= m):
+        if n < 1 or m < 1 or m > n or np.any(point2sp < 0) or np.any(point2sp >= m):
             raise ValueError("point2sp contains out-of-range indices")
         counts = np.bincount(point2sp, minlength=m)
         if np.any(counts == 0) or len(counts) != m:
             raise ValueError("superpoint IDs are not consecutive and populated")
-        if params.ndim != 2 or len(params) != n or not np.isfinite(params).all():
+        if params.ndim != 2 or len(params) != n or (not allow_invalid_params and not np.isfinite(params).all()):
             raise ValueError("original primitive parameters are missing or nonfinite")
         if len(np.unique(source_ids)) != m or not np.array_equal(source_ids, np.sort(source_ids)):
             raise ValueError("source superpoint IDs are not unique and sorted")
@@ -84,7 +84,10 @@ def validate_file(path: Path, source_path: Path | None = None,
     primitive = fields["primitive_type"]
     if not isinstance(primitive, SemanticSegmentation):
         raise ValueError("primitive_type was not recognized as GEON semantic segmentation")
-    from create_superpoint_dataset import PRIMITIVE_NAMES
+    if __package__:
+        from .create_superpoint_dataset import PRIMITIVE_NAMES
+    else:
+        from create_superpoint_dataset import PRIMITIVE_NAMES
     schema = {item.id: item.name for item in primitive.schema.semantic_classes}
     if schema != {-1: "_unlabeled", **PRIMITIVE_NAMES}:
         raise ValueError("semantic schema does not match original HPNet primitive IDs")
@@ -115,6 +118,8 @@ def validate_file(path: Path, source_path: Path | None = None,
         src_labels = _flat(src["fields/labels/data"][()], n, "source labels")
         src_types = _flat(src["fields/prim/data"][()], n, "source primitive types")
         src_ids = _flat(src["fields/superpoints_reg_0.025/data"][()], n, "source superpoints")
+        if any(values.dtype.kind not in "iu" for values in (src_labels, src_types, src_ids)):
+            raise ValueError("source labels, types and graph-cut IDs must be integers")
         if src_points.shape != (n, 3) or src_normals.shape != (n, 3):
             raise ValueError("source geometry dimensions changed")
         if hashlib.sha256(np.ascontiguousarray(src_points, dtype=np.float32).tobytes()).hexdigest() != expected_hash:
@@ -129,9 +134,14 @@ def validate_file(path: Path, source_path: Path | None = None,
         ):
             raise ValueError("source GEON normals differ from original ABCParts point order")
         for name, values in (("labels", src_labels), ("prim", src_types), ("T_param", params)):
-            if not np.array_equal(values, original[name][()].reshape(values.shape)):
+            original_values = original[name][()]
+            if name != "T_param":
+                original_values = _flat(original_values, n, name)
+                if original_values.dtype.kind not in "iu":
+                    raise ValueError(f"{name}: original ABC labels must be integers")
+            if not np.array_equal(values, original_values, equal_nan=True):
                 raise ValueError(f"{name}: original ABCParts data differs")
-        if not np.array_equal(params, src["fields/T_param/data"][()]):
+        if not np.array_equal(params, src["fields/T_param/data"][()], equal_nan=True):
             raise ValueError("preserved T_param differs from source")
         if not np.array_equal(src_ids, source_ids[point2sp]):
             raise ValueError("point2sp does not reproduce original graph-cut IDs")
@@ -159,6 +169,18 @@ def validate_file(path: Path, source_path: Path | None = None,
                 raise ValueError(f"superpoint {sp}: majority label/type differs from source")
             if not np.isclose(purity[sp], count / counts[sp], atol=1e-7):
                 raise ValueError(f"superpoint {sp}: purity differs from source")
+    return dict(points=src_points, unit_normals=src_normals, source_normal_lengths=lengths_original,
+                centroid=points, normal=normals, mean_normal_length=norm_lengths,
+                labels=src_labels, types=src_types, params=params, point2sp=point2sp,
+                counts=counts, stored_instance=fields["primitive_instance"].data[:, 0],
+                stored_purity=purity)
+
+
+def validate_file(path: Path, source_path: Path | None = None,
+                  original_path: Path | None = None) -> dict:
+    data = read_validated_file(path, source_path, original_path)
+    counts, purity = data["counts"], data["stored_purity"]
+    m, n = len(counts), int(counts.sum())
     return {"superpoints": m, "points": n, "mean_size": float(np.mean(counts)),
             "mean_purity": float(np.mean(purity)),
             "point_weighted_purity": float(np.average(purity, weights=counts))}

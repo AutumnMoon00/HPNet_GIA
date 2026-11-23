@@ -10,3 +10,4 @@ __pycache__/
 output/
 batch_logs/
 /ABC_data_preparation/examples/
+/results/

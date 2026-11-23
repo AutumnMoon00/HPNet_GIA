@@ -200,7 +200,7 @@ class DGCNNEncoderGn(nn.Module):
 
             x4 = x.max(dim=2)[0]
 
-            return x4, x_features
+            return x4, x_features       # x4 [B, 1024], x_features [B, 256, N]
 
         if self.mode == 5:
             # First edge conv
@@ -222,7 +222,7 @@ class DGCNNEncoderGn(nn.Module):
             x = F.relu(self.bnmlp1(self.mlp1(x_features)))
             x4 = x.max(dim=2)[0]                                # Global features, with 1024 dimensions
 
-            return x4, x_features
+            return x4, x_features       # x4 [B, 1024], x_features [B, 256, N]
 
 
 class PrimitivesEmbeddingDGCNGn(nn.Module):
@@ -288,7 +288,7 @@ class PrimitivesEmbeddingDGCNGn(nn.Module):
         random_index = torch.from_numpy(l[:7000])
 
         if self.mode == 5:
-            points = torch.cat([points, normals], dim=-1)
+            points = torch.cat([points, normals], dim=-1)   # [B, 6, N]
             subidx = random_index.to(points.device).long().view(1,1,-1).repeat(batch_size,1,1)
             points = torch.gather(points.permute(0, 2, 1), -1, subidx.repeat(1,6,1)) # [b, 6, n_sub]
         else:
@@ -296,14 +296,15 @@ class PrimitivesEmbeddingDGCNGn(nn.Module):
             points = torch.gather(points.permute(0, 2, 1), -1, subidx.repeat(1,3,1)) # [b, 3, n_sub]
 
         num_points = points.shape[2]
-        x, first_layer_features = self.encoder(points)
+        x, first_layer_features = self.encoder(points)  # global features [B, 1024], 
+        # point-wise features [B, 256, N], first_layer_features name is misleading, it is actually the concatenated features from all three EdgeConv layers, with 256 dimensions
 
         # first_layer_features = first_layer_features[:, :, self.l_permute]
         x = x.view(batch_size, 1024, 1).repeat(1, 1, num_points)
-        x = torch.cat([x, first_layer_features], 1)
+        x = torch.cat([x, first_layer_features], 1)     # global features concatenated with point-wise features, [B, 1024+256, N]
 
-        x = F.dropout(F.relu(self.bn1(self.conv1(x))), self.drop)
-        x_all = F.dropout(F.relu(self.bn2(self.conv2(x))), self.drop)
+        x = F.dropout(F.relu(self.bn1(self.conv1(x))), self.drop)       # [B, 512, N]
+        x_all = F.dropout(F.relu(self.bn2(self.conv2(x))), self.drop)   # [B, 256, N]
         if self.embedding:
             x = F.dropout(F.relu(self.bn_seg_prob1(self.mlp_seg_prob1(x_all))), self.drop)
             embedding = self.mlp_seg_prob2(x).permute(0, 2, 1)
