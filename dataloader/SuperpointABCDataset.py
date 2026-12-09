@@ -19,6 +19,20 @@ def majority(values):
     return ids[winner], counts[winner]
 
 
+def representative_normals(normal, mean_normal_length, membership, unit_normals):
+    normal = normal.copy()
+    fallback = mean_normal_length <= 1e-8
+    valid = ~fallback
+    for sp in np.flatnonzero(fallback):
+        vectors = unit_normals[membership == sp].astype(np.float64)
+        eigenvalues, axes = np.linalg.eigh(vectors.T @ vectors / len(vectors))
+        if eigenvalues[-1] - eigenvalues[-2] > 1e-8:
+            axis = axes[:, -1]
+            normal[sp] = axis * np.sign(axis[np.abs(axis).argmax()])
+            valid[sp] = True
+    return normal, fallback, valid
+
+
 def make_object(data):
     labels, types, params = data["labels"], data["types"], data["params"]
     if params.shape != (labels.size, 22) or params.dtype.kind != "f":
@@ -39,11 +53,8 @@ def make_object(data):
     raw_hits = np.zeros(m, dtype=np.int64)
     valid_hits = np.zeros(m, dtype=np.int64)
     mixed_types = np.zeros(m, dtype=bool)
-    normal = data["normal"].copy()
-    # The preparation stores zero for exact cancellation. Recover the unsigned
-    # dominant axis only when it is uniquely defined, using a fixed sign.
-    fallback = data["mean_normal_length"] <= 1e-8
-    normal_valid = ~fallback
+    normal, fallback, normal_valid = representative_normals(
+        data["normal"], data["mean_normal_length"], membership, data["unit_normals"])
     order = np.argsort(membership, kind="stable")
     for sp, ix in enumerate(np.split(order, sizes.cumsum()[:-1])):
         local = labels[ix]
@@ -64,13 +75,6 @@ def make_object(data):
                         and np.allclose(rows, rows[0], rtol=1e-5, atol=1e-6)):
                     parameters[sp, sl] = rows[0]
                     param_valid[sp] = True
-        if fallback[sp]:
-            vectors = data["unit_normals"][ix].astype(np.float64)
-            eigenvalues, axes = np.linalg.eigh(vectors.T @ vectors / len(ix))
-            if eigenvalues[-1] - eigenvalues[-2] > 1e-8:
-                axis = axes[:, -1]
-                normal[sp] = axis * np.sign(axis[np.abs(axis).argmax()])
-                normal_valid[sp] = True
 
     winners = raw_winners[raw_winners >= 0]
     owned = np.bincount(np.searchsorted(source_ids, winners), minlength=len(source_ids))
@@ -99,8 +103,7 @@ class SuperpointABCDataset:
     def __len__(self):
         return len(self.object_ids)
 
-    def __getitem__(self, index):
-        object_id = self.object_ids[index]
+    def paths(self, object_id):
         name = object_id + ".h5"
         path = self.root / self.split / name
         # Earlier prepared exports used flat files. Prefer the split layout.
@@ -109,6 +112,11 @@ class SuperpointABCDataset:
                 if candidate.is_file():
                     path = candidate
                     break
-        data = read_validated_file(path, original_path=self.original_root / name,
+        return path, self.original_root / name
+
+    def __getitem__(self, index):
+        object_id = self.object_ids[index]
+        path, original = self.paths(object_id)
+        data = read_validated_file(path, original_path=original,
                                    allow_invalid_params=True)
         return {"object_id": object_id, **make_object(data)}

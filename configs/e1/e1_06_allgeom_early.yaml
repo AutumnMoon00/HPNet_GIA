@@ -1,0 +1,6 @@
+experiment: e1_06_allgeom_early
+architecture: early_edgeconv_15_v1
+group: ALL
+mask: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+reference_lock: results/e1/reference_lock.json
+audit: results/e1/e1_00_geometry_audit/full-4938

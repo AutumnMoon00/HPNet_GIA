@@ -170,6 +170,7 @@ def read_validated_file(path: Path, source_path: Path | None = None,
             if not np.isclose(purity[sp], count / counts[sp], atol=1e-7):
                 raise ValueError(f"superpoint {sp}: purity differs from source")
     return dict(points=src_points, unit_normals=src_normals, source_normal_lengths=lengths_original,
+                source_superpoint_id=source_ids, source_path=str(source_path),
                 centroid=points, normal=normals, mean_normal_length=norm_lengths,
                 labels=src_labels, types=src_types, params=params, point2sp=point2sp,
                 counts=counts, stored_instance=fields["primitive_instance"].data[:, 0],

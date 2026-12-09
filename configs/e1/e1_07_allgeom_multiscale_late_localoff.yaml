@@ -1,0 +1,8 @@
+experiment: e1_07_allgeom_multiscale_late_localoff
+architecture: late_residual_13_32_256_v1
+schema: geom_v2_local_sv_8_24
+scales: [8, 24]
+mask: [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0]
+reference_lock: results/e1/reference_lock.json
+audit: results/e1/e1_00_geometry_audit/full-4938
+local_audit_root: results/e1/e1_07_feature_audit

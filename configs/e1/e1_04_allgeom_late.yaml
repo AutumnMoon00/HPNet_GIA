@@ -1,0 +1,4 @@
+experiment: e1_04_allgeom_late
+group: ALL
+reference_lock: results/e1/reference_lock.json
+audit: results/e1/e1_00_geometry_audit/full-4938

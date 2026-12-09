@@ -1,0 +1,13 @@
+schema: geom_v2_local_sv_8_24
+scales: [8, 24]
+chunk_size: 256
+cache_root: data_cache/e1/local_sv_8_24_v1
+results_root: results/e1/e1_07_feature_audit
+base_audit: results/e1/e1_00_geometry_audit/full-4938
+reference_lock: results/e1/reference_lock.json
+compute_dtype: float64
+covariance: population
+relative_tau: 1.0e-12
+smoke_largest_nodes:
+  train: "00829"
+  val: "43418"

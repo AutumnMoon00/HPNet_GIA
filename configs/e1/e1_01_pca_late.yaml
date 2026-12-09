@@ -1,0 +1,4 @@
+experiment: e1_01_pca_late
+group: P
+reference_lock: results/e1/reference_lock.json
+audit: results/e1/e1_00_geometry_audit/full-4938

@@ -101,3 +101,59 @@ Training averages gradients across supervised objects in each eight-object windo
 | 2026-12-01T18:11:52Z | E0-02 | 4844 | pilot | Completed | [run](results/e0/e0_02_xyz_n_k8_countweighted/seed_42/pilot-4844) | [out](logs/e0_02_xyz_n_k8_countweighted/4844.out) · [err](logs/e0_02_xyz_n_k8_countweighted/4844.err) |
 | 2026-12-02T09:44:55Z | E0-02 | 4845 | full | Running | [run](results/e0/e0_02_xyz_n_k8_countweighted/seed_42/full-4845) | [out](logs/e0_02_xyz_n_k8_countweighted/4845.out) · [err](logs/e0_02_xyz_n_k8_countweighted/4845.err) |
 | 2026-12-02T16:25:48Z | E0-02 | 4845 | full | Completed | [run](results/e0/e0_02_xyz_n_k8_countweighted/seed_42/full-4845) | [out](logs/e0_02_xyz_n_k8_countweighted/4845.out) · [err](logs/e0_02_xyz_n_k8_countweighted/4845.err) |
+
+## E1-00 · Geometry extraction and audit
+
+Job 4924 reproduced all 100 saved E0-02 validation partitions. Job 4930 passed 30 CPU tests, job 4931 verified 2,773 finite geometry rows, and job 4932 verified recovery from a damaged cache. [Milestone report](docs/E1-00_Milestone_Report.md) · [Reference lock](results/e1/reference_lock.json) · [Smoke audit](results/e1/e1_00_geometry_audit/smoke-4931/AUDIT.md)
+
+| UTC | Experiment | Job | Mode | Status | Logs |
+|---|---|---|---|---|---|
+| 2026-12-03T15:27:33Z | E1-00 | 4928 | test | Running | [stdout](logs/e1_00_geometry_audit/4928.out) · [stderr](logs/e1_00_geometry_audit/4928.err) |
+| 2026-12-03T15:27:46Z | E1-00 | 4928 | test | Completed | [stdout](logs/e1_00_geometry_audit/4928.out) · [stderr](logs/e1_00_geometry_audit/4928.err) |
+| 2026-12-03T15:28:00Z | E1-00 | 4929 | smoke | Running | [stdout](logs/e1_00_geometry_audit/4929.out) · [stderr](logs/e1_00_geometry_audit/4929.err) |
+| 2026-12-03T15:28:08Z | E1-00 | 4929 | smoke | Completed | [stdout](logs/e1_00_geometry_audit/4929.out) · [stderr](logs/e1_00_geometry_audit/4929.err) |
+| 2026-12-03T15:30:55Z | E1-00 | 4931 | smoke | Running | [stdout](logs/e1_00_geometry_audit/4931.out) · [stderr](logs/e1_00_geometry_audit/4931.err) |
+| 2026-12-03T15:30:55Z | E1-00 | 4930 | test | Running | [stdout](logs/e1_00_geometry_audit/4930.out) · [stderr](logs/e1_00_geometry_audit/4930.err) |
+| 2026-12-03T15:31:06Z | E1-00 | 4931 | smoke | Completed | [stdout](logs/e1_00_geometry_audit/4931.out) · [stderr](logs/e1_00_geometry_audit/4931.err) |
+| 2026-12-03T15:31:09Z | E1-00 | 4930 | test | Completed | [stdout](logs/e1_00_geometry_audit/4930.out) · [stderr](logs/e1_00_geometry_audit/4930.err) |
+| 2026-12-03T15:37:49Z | E1-00 | 4935 | smoke | Running | [stdout](logs/e1_00_geometry_audit/4935.out) · [stderr](logs/e1_00_geometry_audit/4935.err) |
+| 2026-12-03T15:37:49Z | E1-00 | 4934 | test | Running | [stdout](logs/e1_00_geometry_audit/4934.out) · [stderr](logs/e1_00_geometry_audit/4934.err) |
+| 2026-12-03T15:37:59Z | E1-00 | 4935 | smoke | Completed | [stdout](logs/e1_00_geometry_audit/4935.out) · [stderr](logs/e1_00_geometry_audit/4935.err) |
+| 2026-12-03T15:38:02Z | E1-00 | 4934 | test | Completed | [stdout](logs/e1_00_geometry_audit/4934.out) · [stderr](logs/e1_00_geometry_audit/4934.err) |
+| 2026-12-03T15:41:59Z | E1-00 | 4938 | full | Running | [stdout](logs/e1_00_geometry_audit/4938.out) · [stderr](logs/e1_00_geometry_audit/4938.err) |
+| 2026-12-03T16:00:35Z | E1-00 | 4938 | full | Completed | [stdout](logs/e1_00_geometry_audit/4938.out) · [stderr](logs/e1_00_geometry_audit/4938.err) |
+
+## E1-01 · PCA late fusion
+
+The CPU regressions and five small-run checkpoint replays passed. The one-object and ten-object PCA fits reached 100.00% and 56.63% diagnostic mIoU respectively. GPU jobs 4952–4956 are queued for the pre-pilot gates. The approved E1-05/E1-04 pilot jobs 4959 and 4960 depend on successful GPU smoke replays and CPU regression checks. [Milestone and commands](docs/E1-01_Milestone_Report.md) · [CPU test log](logs/e1_01_pca_late/4958.err) · [CPU integration log](logs/e1_cpu_integration/4957.out)
+
+## E1-04 · All geometry, late fusion
+
+The resolved seed-42 full protocol and every ordered manifest matched pilot 4960 and full references 4972 and 4973, allowing the declared experiment, group and mask differences. All nine channels matched recomputation from the 101 superpoints of validation object 43033. Changing the normal-variation and count channels individually changed the embedding while preserving all three encoder graphs and shared features. The model has 1,460,992 trainable parameters, including 141,152 in fusion. E1-04 smoke 4955 and pilot 4960 completed with finite training diagnostics and matching checkpoint replays. [Implementation plan](docs/E1-04_Implementation_Plan.md)
+
+| Job | Stage and command | Status | Evidence |
+|---|---|---|---|
+| 6631 | E1-01 baseline checkpoint replay of 4972 | Completed, exit 0. Epoch 70, bandwidth 0.5, mIoU 0.6637313123280599, all 100 partition hashes matched. | [Replay](results/e1/e1_01_pca_late/seed_42/evaluate-6631/evaluation.json) |
+| 6632 | `bash run_e1.sh E1-04 test` | Completed, exit 0. All 36 tests passed, including three E1-04 fixture comparisons and both archived E1-01 report comparisons. | [Regression log](logs/e1_04_allgeom_late/6632.err) |
+| 6633 | E1-01 post-edit selection replay of 4972 and both paired full-validation reports | Completed, exit 0. All 100 IDs and partition hashes matched, mIoU 0.6637313123280599. Both paired CSVs for each reference matched the archived files byte for byte. | [Replay](results/e1/e1_01_pca_late/seed_42/evaluate-6633/evaluation.json) · [stdout](logs/e1_01_pca_late/6633.out) · [stderr](logs/e1_01_pca_late/6633.err) |
+| 6634 | `bash run_e1.sh E1-04 full --seed 42` | Submitted 2026-12-07 02:57 CET after 6633 passed. Awaiting one GPU for training, selection replay and both full-validation evaluations. | [stdout](logs/e1_04_allgeom_late/6634.out) · [stderr](logs/e1_04_allgeom_late/6634.err) |
+| 6635 | Verify validation coverage and run `python -m experiments.e1.compare` against E0-02, E1-05 and E1-01 on validation | Submitted with `afterok:6634`. | [stdout](logs/e1_04_allgeom_late/6635.out) · [stderr](logs/e1_04_allgeom_late/6635.err) |
+| 6943 | Score the frozen E1-04 checkpoint at epoch 80 and bandwidth 0.5 on the 4,111 held-out objects, then pair against E0-02, E1-05 and E1-01 | Approved and submitted. Pending at submission. | [stdout](logs/e1_04_allgeom_late/6943.out) · [stderr](logs/e1_04_allgeom_late/6943.err) |
+
+## E1-06 · All geometry, early fusion
+
+The pilot passed checkpoint replay and reached 63.66% full-validation mIoU on 3,999 objects. Full job `6944` was approved and submitted with `bash run_e1_06.sh full --seed 42`. It includes validation replay and the E1-04 paired validation report. [Milestone report](docs/E1-06_Milestone_Report.md) · [stdout](logs/e1_06_allgeom_early/6944.out) · [stderr](logs/e1_06_allgeom_early/6944.err)
+
+## E1-07 · Multiscale late fusion and localoff
+
+The 55-test regression suite, four historical selection replays, one- and ten-object overfit diagnostics, and both diagnostic-scaler L40S smoke replays passed. The approved production feature extraction (6970) and independent verification (6971) covered 32,106 objects. Each new channel used 2,630,206 training nodes. Both variants have 1,461,120 parameters. Production training and held-out scoring await separate approval. E1-02 and E1-03 remain pending, and E1-06 full-6944 continues under its existing study. [Milestone and commands](docs/E1-07_Milestone_Report.md) · [Production verification](results/e1/e1_07_feature_audit/full-6970/verification/verification.json)
+
+E1-07 full training was requested at 2026-12-08T16:43:47.090508+00:00. Production-scaler smoke jobs 6991 and 6992 gate full jobs 6994 (active) and 6995 (localoff). Paired validation report job 6996 depends on both full jobs. All were pending at submission. The full launchers include independent replay and full-validation scoring. Held-out scoring awaits separate authorization. [Full-training submission](docs/E1-07_Milestone_Report.md)
+
+## Authorized held-out evaluation
+
+The user authorized the remaining held-out evaluations on 2026-12-09T09:09:51.908935+00:00. Jobs 7030 (E1-06 full-6944), 7031 (E1-07 full-6994) and 7032 (localoff full-6995) score their frozen selections on all 4,111 test objects. Job 7033 depends on all three succeeding, verifies ordered test coverage and checkpoint checksums, and generates E1-06 versus E1-04, active versus E1-04, localoff versus E1-04 and active versus localoff reports. Fresh scores live under `evaluate-7030`, `evaluate-7031` and `evaluate-7032` in the respective seed-42 prefixes. At submission 7030 was running and the remaining jobs were pending.
+
+### Held-out execution progress
+
+Jobs 7030 and 7031 completed with exit 0. Ordered coverage and checkpoint checksums were independently verified for all 4,111 objects in each evaluation. E1-06 achieved 63.6099% test mIoU and E1-07 active achieved 63.9531%. Localoff job 7032 remains queued for an L40S, and report job 7033 awaits its successful completion. The scheduler estimated 14:22 CET on 9 December for localoff at this check. The estimate can change. The final job verifies all three outputs, adds held_out_test links in the full-run directories, then generates all four paired reports.
