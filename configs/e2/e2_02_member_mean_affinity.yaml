@@ -1,0 +1,19 @@
+experiment: E2-02
+run_prefix: e2_02_member_mean_affinity
+method: member_mean_affinity
+handoff: results/e2/E2_00_HANDOFF-audit-7046-20604b6a.json
+centroid_handoff: results/e2/e2_01_centroid_consistency/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7056-30e457c9/E2_01_HANDOFF.json
+centroid_smoke: results/e2/e2_01_centroid_consistency/e1_07_allgeom_multiscale_late_localoff/seed_42/smoke-local-9e750c94
+numeric_policy:
+  point_chunk: 2048
+  candidate_chunk: 32
+  candidate_block: 32
+  degree_tol: 1.0e-12
+  eigenvalue_tol: 1.0e-8
+  tie_tol: 1.0e-7
+  eigenpair_tol: 1.0e-6
+  rms_tol: 1.0e-12
+  constant_f_scale: 1.0
+  dtype: float64
+  solver: numpy.linalg.eigh
+  uniform: exact

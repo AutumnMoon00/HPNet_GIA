@@ -1,0 +1,25 @@
+experiment: E2-03
+run_prefix: e2_03_member_rms_residual
+method: member_rms_residual
+handoff: results/e2/E2_00_HANDOFF-audit-7046-20604b6a.json
+handoff_sha256: 42f584ec314c2d022f89505ba4e78be3b289e565a8ddb75cabe8f7d0ceee686c
+mean_handoff: results/e2/e2_02_member_mean_affinity/e1_07_allgeom_multiscale_late_localoff/seed_42/compare-7435-47a98e4a/E2_02_HANDOFF.json
+mean_handoff_sha256: a29950b1331eb29279913e9e9152b18b788a9434700f8a09f54e5434e700ba01
+centroid_handoff: results/e2/e2_01_centroid_consistency/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7056-30e457c9/E2_01_HANDOFF.json
+mean_smoke: results/e2/e2_02_member_mean_affinity/e1_07_allgeom_multiscale_late_localoff/seed_42/smoke-local-fa841677
+smoke_ids_sha256: bf6d7a84bd4683457bb8bbb2eedc91733662ebad8ca02d53f053a9acc96dc725
+selection_ids_sha256: 706ca2d1983c6ded18c1b83cf3823af6e71ef9e7bb9355f8cc3988836cbcfefb
+validation_ids_sha256: ac608112bae1a7e8816f46b8c4c65c04d090e1f8e4043a6fba6e48194760f7e6
+numeric_policy:
+  point_chunk: 2048
+  candidate_chunk: 32
+  candidate_block: 32
+  degree_tol: 1.0e-12
+  eigenvalue_tol: 1.0e-8
+  tie_tol: 1.0e-7
+  eigenpair_tol: 1.0e-6
+  rms_tol: 1.0e-12
+  constant_f_scale: 1.0
+  dtype: float64
+  solver: numpy.linalg.eigh
+  uniform: exact

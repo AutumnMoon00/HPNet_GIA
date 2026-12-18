@@ -157,3 +157,45 @@ The user authorized the remaining held-out evaluations on 2026-12-09T09:09:51.90
 ### Held-out execution progress
 
 Jobs 7030 and 7031 completed with exit 0. Ordered coverage and checkpoint checksums were independently verified for all 4,111 objects in each evaluation. E1-06 achieved 63.6099% test mIoU and E1-07 active achieved 63.9531%. Localoff job 7032 remains queued for an L40S, and report job 7033 awaits its successful completion. The scheduler estimated 14:22 CET on 9 December for localoff at this check. The estimate can change. The final job verifies all three outputs, adds held_out_test links in the full-run directories, then generates all four paired reports.
+
+## E2-00 · Frozen predictions and geometry audit
+
+The CPU smoke verified all 1,133 nodes and 120,000 original points on 12 fixed validation objects. Four E2 test groups and 55 existing regressions passed. Training target measurements support plane, sphere and cylinder decoding and identify a cone axis/apex discrepancy. Jobs 7040–7043 were submitted in sequence for fresh L40S reference replay, smoke and calibration, full validation caching, and cached parity. The final audit publishes the checksummed handoff on success. [Milestone report and commands](docs/E2-00_Milestone_Report.md)
+
+Jobs 7040 and 7041 passed the L40S replay and calibration with all 100 archived selection partitions reproduced and a reference scale of 0.0834045175 ABC units. Job 7042 failed before caching because the launcher entered the Slurm spool directory. Slurm canceled dependent job 7043. The corrected launcher pins the repository working directory. [Failure and recovery details](docs/E2-00_Milestone_Report.md#execution-and-handoff)
+
+**E2-00 passed on 9 December 2026.** Cache retry 7045 and audit 7046 exited successfully. The cached replay matched all 3,999 validation partitions and 67,738 instance records at 64.418139% mIoU and 82.225001% known-type point accuracy. Valid analytic predictions represented 57.41% of nodes and 68.28% of original points. [Verified handoff](results/e2/E2_00_HANDOFF-audit-7046-20604b6a.json)
+
+## E2-01 · Centroid consistency
+
+The additive implementation passed the 16-object CPU smoke, including all archived semantic partition hashes, raw type scores and matched instance rows. Seven E2-01 tests and the prior regression suites passed. The approved CPU validation sweep was submitted as job 7055, with independent replay job 7056 dependent on its success. [Milestone report](docs/E2-01_Milestone_Report.md)
+
+**E2-01 validation and replay passed.** Jobs 7055 and 7056 exited 0. The centroid variant scored 64.0224% mIoU, 0.3958 percentage points below the locked and retuned semantic parent, and reproduced all 3,999 validation partitions on replay. The shared-settings comparison awaits E2-02 selection. [Verified handoff](results/e2/e2_01_centroid_consistency/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7056-30e457c9/E2_01_HANDOFF.json)
+
+## E2-02 · Mean member affinity
+
+The additive implementation passed six E2-02 tests and 66 earlier regression tests. On the 16 frozen E2-01 smoke objects, the semantic control reproduced all archived partitions and instance records. At the fixed smoke settings, member mean affinity scored 48.4737% instance mIoU and centroid affinity scored 49.4901%, with 80.9644% point-type accuracy for both. The full validation sweep, independent replay and shared-settings comparison await Slurm approval. [Milestone report](docs/E2-02_Milestone_Report.md)
+
+E2-02 full validation sweep submitted as Slurm job **7433** after approval. Slurm reported RUNNING with eight CPUs, 12 GiB RAM and a one-hour time limit. [Sweep log](logs/e2/e2_02_member_mean_affinity/7433.out)
+
+Slurm job **7433** completed E2-02 validation in 7 minutes 55 seconds with exit code 0. The selected configuration scored **64.0538% mIoU** on all 3,999 validation objects, 0.3643 percentage points below the semantic parent. Independent replay and the paired centroid comparison remain pending. [Sweep selection](results/e2/e2_02_member_mean_affinity/e1_07_allgeom_multiscale_late_localoff/seed_42/sweep-7433-fe682350/selection.json)
+
+E2-02 independent full-validation replay submitted as Slurm job **7434** using the selection from job 7433. Slurm reported RUNNING with eight CPUs, 12 GiB RAM and a one-hour time limit. [Replay log](logs/e2/e2_02_member_mean_affinity/7434.out)
+
+Slurm job **7434** completed the E2-02 replay in 1 minute 38 seconds with exit code 0. The replay matched the sweep's **64.0538% mIoU**, all 3,999 ordered partitions and active-node masks, and all 67,738 instance records. The paired centroid comparison remains pending. [Replay receipt](results/e2/e2_02_member_mean_affinity/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7434-e736e687/replay.json)
+
+E2-02 paired centroid comparison submitted as Slurm job **7435** using the sweep selection and the verified replay receipt. Both experiments selected the same settings. [Comparison log](logs/e2/e2_02_member_mean_affinity/7435.out)
+
+Slurm job **7435** completed the E2-02 paired comparison in 2 minutes 26 seconds with exit code 0. At their identical selected settings, E2-02 scored **64.0538% mIoU** and E2-01 scored **64.0224%**, a difference of **+0.0315 percentage points**. E2-02 improved 221 objects, tied on 3,628 and declined on 150. The active-node masks matched on all 3,999 objects. **E2-02 validation and handoff are complete.** [Verified handoff](results/e2/e2_02_member_mean_affinity/e1_07_allgeom_multiscale_late_localoff/seed_42/compare-7435-47a98e4a/E2_02_HANDOFF.json)
+
+## E2-03 · Member RMS residual
+
+The additive E2-03 implementation passed seven new tests and 72 earlier regressions. The 16-object smoke matched the frozen semantic parent and archived E2-02 mean-affinity predictions and scores. At fixed smoke settings, RMS scored 49.6000% instance mIoU and mean affinity scored 48.4737%. The approved full validation sweep was submitted as Slurm job **7436**. [Milestone report](docs/E2-03_Milestone_Report.md) · [Sweep log](logs/e2/e2_03_member_rms_residual/7436.out)
+
+**E2-03 validation and handoff passed.** The sweep (7436), replay (7437) and comparison (7438) exited 0. RMS scored **64.0487% instance mIoU** on 3,999 validation objects at the same selected settings as E2-01 and E2-02. It was 0.0051 percentage points below E2-02 and 0.3694 points below the semantic parent. The replay matched all 3,999 partitions and active masks and all 67,738 instance records. Shared comparisons matched both earlier experiments' active masks on every object. [Verified handoff](results/e2/e2_03_member_rms_residual/e1_07_allgeom_multiscale_late_localoff/seed_42/compare-7438-8671158f/E2_03_HANDOFF.json)
+
+## E2-04 · Geometry-only clustering
+
+The additive E2-04 implementation passed the 16-object smoke, reproducing the semantic and E2-02 hybrid partitions at their saved settings. E2-04 clusters unmodified G on informative objects and uses parent semantic clustering at bandwidth 0.5 on whole-object fallback. The approved bandwidth selection and full validation run was submitted as Slurm job **7439**. [Milestone report](docs/E2-04_Milestone_Report.md) · [Sweep log](logs/e2/e2_04_consistency_only/7439.out)
+
+**E2-04 validation and replay passed.** Sweep job **7439** and independent replay job **7440** exited 0. The selected bandwidth 0.3 scored **35.6731% instance mIoU** on all 3,999 validation objects, 28.3807 percentage points below E2-02 and 28.7450 below the semantic parent. Geometry was used on 3,706 objects. All 293 fallback objects reproduced the parent's partitions at bandwidth 0.5. The independent replay matched all ordered partitions, active masks, fallback decisions and 67,738 instance records. [Verified handoff](results/e2/e2_04_consistency_only/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7440-9048f8b7/E2_04_HANDOFF.json)

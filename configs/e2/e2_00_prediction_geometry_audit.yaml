@@ -1,0 +1,10 @@
+experiment: e2_00_prediction_geometry_audit
+schema: pred_v1
+cache_root: data_cache/e2/pred_v1
+calibration_objects: 100
+calibration_prefix: 'e2_00_calibration_v1:42:'
+sigma_floor: 0.0001
+low_coverage_point_fraction: 0.25
+smoke_objects: 12
+cross_points_per_object: 128
+candidate_chunk: 32

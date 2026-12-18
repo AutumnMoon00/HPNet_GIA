@@ -1,0 +1,16 @@
+selection_ids: validation_subset
+test_locked: true
+metric: mean_object_matched_instance_miou
+sigma_multipliers: [0.25, 0.5, 1, 2, 4]
+K: [4, 8, 10]
+beta: [0.25, 0.5, 1, 2]
+control_beta: 0
+bandwidths: [0.3, 0.5, 0.7, 0.85, 1.0, 1.3]
+include_saved_parent_bandwidth: true
+search: common staged budget for centroid, member mean, member RMS and legacy kernel
+stage_a: sweep sigma at K=8, beta=1 and parent bandwidth
+stage_b: sweep K, beta and bandwidth for best two scales
+stage_c: confirm top three configurations on full validation
+tie_tolerance: 1.0e-8
+tie_break: [smaller_beta, smaller_K, sigma_closest_to_s0, bandwidth_closest_to_parent, lexical_config_id]
+shared_operating_point: validation_selected_E2_02

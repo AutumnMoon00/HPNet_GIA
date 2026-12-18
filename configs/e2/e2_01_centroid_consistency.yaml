@@ -1,0 +1,15 @@
+experiment: E2-01
+run_prefix: e2_01_centroid_consistency
+handoff: results/e2/E2_00_HANDOFF-audit-7046-20604b6a.json
+method: centroid
+numeric_policy:
+  candidate_block: 32
+  degree_tol: 1.0e-12
+  eigenvalue_tol: 1.0e-8
+  tie_tol: 1.0e-7
+  eigenpair_tol: 1.0e-6
+  rms_tol: 1.0e-12
+  constant_f_scale: 1.0
+  dtype: float64
+  solver: numpy.linalg.eigh
+  uniform: exact
