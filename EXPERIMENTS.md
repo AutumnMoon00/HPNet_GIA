@@ -199,3 +199,37 @@ The additive E2-03 implementation passed seven new tests and 72 earlier regressi
 The additive E2-04 implementation passed the 16-object smoke, reproducing the semantic and E2-02 hybrid partitions at their saved settings. E2-04 clusters unmodified G on informative objects and uses parent semantic clustering at bandwidth 0.5 on whole-object fallback. The approved bandwidth selection and full validation run was submitted as Slurm job **7439**. [Milestone report](docs/E2-04_Milestone_Report.md) · [Sweep log](logs/e2/e2_04_consistency_only/7439.out)
 
 **E2-04 validation and replay passed.** Sweep job **7439** and independent replay job **7440** exited 0. The selected bandwidth 0.3 scored **35.6731% instance mIoU** on all 3,999 validation objects, 28.3807 percentage points below E2-02 and 28.7450 below the semantic parent. Geometry was used on 3,706 objects. All 293 fallback objects reproduced the parent's partitions at bandwidth 0.5. The independent replay matched all ordered partitions, active masks, fallback decisions and 67,738 instance records. [Verified handoff](results/e2/e2_04_consistency_only/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7440-9048f8b7/E2_04_HANDOFF.json)
+
+## E2-05 · Oracle analytic primitive diagnostic
+
+The additive E2-05 implementation passed four new tests and 84 earlier regressions. Its 16-object CPU smoke reproduced the E2-02 predicted and parent semantic partitions and instance records. At the frozen settings, oracle mIoU was 68.1968% versus predicted 68.2381% on full availability, and matched-candidate oracle mIoU was 68.4006% versus predicted 68.1848%. Full validation and independent replay await Slurm approval. [Milestone report](docs/E2-05_Milestone_Report.md)
+
+E2-05 full validation submitted as Slurm job **7487** after approval. Slurm confirmed RUNNING with eight CPUs, 12 GiB RAM and a 30-minute time limit. [Evaluation log](logs/e2/e2_05_oracle_analytic/7487.out)
+
+**E2-05 validation and replay passed.** Jobs **7487** and **7488** completed with exit 0. Full-availability oracle geometry scored **64.6205% mIoU** versus E2-02's 64.0538%, a gain of 0.5667 percentage points. Matched-candidate oracle geometry scored 64.3898% versus predicted 63.7440% (+0.6458 pp). The matched active sets differed on one object, and the common-active-set diagnostic reproduced the matched aggregate scores. The oracle remains a validation-only diagnostic. [Verified handoff](results/e2/e2_05_oracle_analytic/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7488-439652ce/E2_05_HANDOFF.json)
+
+## E2-06 · Deterministic member sampling
+
+The additive E2-06 implementation passed five targeted tests and 88 earlier regressions. On the fixed 16-object smoke, S8 and S16 matched the exact E2-02 partitions and mIoU of 68.2381%; S32 scored 68.6288%. The three caps processed 439,048, 863,354 and 1,623,679 residual pairs respectively, compared with 6,037,007 for exact E2-02. Standalone timing includes the sampling overhead. Full validation and independent replay await Slurm approval. [Milestone report](docs/E2-06_Milestone_Report.md)
+
+E2-06 full validation submitted as Slurm job **7489** after approval. Slurm confirmed RUNNING with eight CPUs, 12 GiB RAM and a 45-minute time limit. [Evaluation log](logs/e2/e2_06_member_sampled/7489.out)
+
+**E2-06 validation and replay passed.** Jobs **7489** and **7490** exited 0. Exact E2-02, S8, S16 and S32 scored 64.053829%, 64.036997%, 64.054738% and 64.049256% mIoU respectively on all 3,999 validation objects. The replay reproduced the sampling, masks, partitions, instance rows and approximation summaries. [Verified handoff](results/e2/e2_06_member_sampled/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7490-4206f8e3/E2_06_HANDOFF.json)
+
+## E2 · Authorized held-out evaluation of completed experiments
+
+The user authorized held-out scoring of E2-00 through E2-06 before the remaining studies. The frozen roster covers the semantic parent, E2-01, E2-02, E2-03, E2-04 and E2-06-S8/S16/S32 on all 4,111 test objects. E2-05 remains validation-only. Cache job **7491** and dependent scoring job **7492** were submitted using the pre-test settings lock. [Held-out phase-one protocol](docs/E2_Held_Out_Phase1.md)
+
+**E2 held-out phase one passed.** Jobs 7491 and 7492 exited 0 in 3m 34s and 7m 29s. All eight paths scored 4,111 test objects and 67,394 instance records, with exact archived parent parity and 82.355879% known-type point accuracy. Held-out mIoU was 63.679013% for the parent, 63.380011% for E2-01, 63.426682% for E2-02, 63.409675% for E2-03, 36.557218% for E2-04 and 63.414857%/63.416391%/63.420276% for E2-06-S8/S16/S32. [Report](docs/E2_Held_Out_Phase1.md) · [Verified handoff](results/e2/held_out/phase1-20261218/E2_HELDOUT_HANDOFF.json)
+
+## E2-07 · Plane-moment RMS optimization
+
+The additive E2-07 implementation passed four targeted tests and 93 earlier regressions. On the fixed 16-object smoke, the exact E2-03 and plane-moment paths both scored 68.6103% instance mIoU with identical partitions and active masks. Maximum absolute mean squared residual and affinity errors were both 3.33e-16. Non-plane residuals matched exactly. Plane moments avoided 1,960,004 of 6,037,007 explicit point–candidate evaluations. Full validation and independent replay await Slurm approval. [Milestone report](docs/E2-07_Milestone_Report.md)
+
+E2-07 full validation submitted as Slurm job **7496** after approval. Slurm confirmed RUNNING with eight CPUs, 12 GiB RAM and a 30-minute time limit. [Evaluation log](logs/e2/e2_07_plane_moment_rms/7496.out)
+
+## E2-08 · Legacy fourth-power kernel sensitivity
+
+The additive E2-08 implementation and 16-object smoke passed, together with all six new and 97 earlier regression tests. E2-08 uses E2-02's original members and frozen predictions with tau = sigma² and the fourth-power residual affinity. The full validation budget is inherited from E2-02 (5 scale screens, 144 grid trials and 3 full-validation finalists). At E2-02's selected settings the smoke mIoU was 68.8532% versus 68.2381% for E2-02, with identical active masks and a mean partition ARI of 0.998731. At the smaller original smoke scale, exact-zero saturation was 2.203% versus 0% for E2-02. Full validation sweep, replay and paired comparison await approval. [Plan](docs/E2-08_Implementation_Plan.md) · [Milestone report](docs/E2-08_Milestone_Report.md)
+
+E2-08 full validation, replay, paired comparison and held-out test completed successfully (jobs 7749–7752). Selected physical sigma 0.1668090349285784, tau 0.02782525413380369, K8, beta0.25, BW0.7. Full validation mIoU 63.628463%, held-out mIoU 62.810126% on 4,111 objects. Relative to E2-02, the respective independent deltas were -0.425366 and -0.616556 pp. All receipts and artifact digests verified. [Milestone report](docs/E2-08_Milestone_Report.md)
