@@ -1,6 +1,6 @@
 # E2-07 · Plane-moment RMS optimization
 
-E2-07 implementation and the 16-object CPU smoke passed. The approved full validation comparison is running as Slurm job 7496. Independent replay follows a successful evaluation. The method uses E2-03's locked sigma 0.3336180698571568, K 8, beta 0.25 and MeanShift bandwidth 0.7. [Implementation plan](E2-07_Implementation_Plan.md) · [Smoke receipt](../results/e2/e2_07_plane_moment_rms/e1_07_allgeom_multiscale_late_localoff/seed_42/smoke-local-f6ac86d8/smoke.json)
+E2-07 implementation and the 16-object CPU smoke passed. The full validation comparison (job 7496), independent replay (job 7497) and held-out evaluation (job 7753) completed successfully. The method uses E2-03's locked sigma 0.3336180698571568, K 8, beta 0.25 and MeanShift bandwidth 0.7. [Implementation plan](E2-07_Implementation_Plan.md) · [Smoke receipt](../results/e2/e2_07_plane_moment_rms/e1_07_allgeom_multiscale_late_localoff/seed_42/smoke-local-f6ac86d8/smoke.json)
 
 The standalone kernel constructs the original-row float64 population centroid and full covariance, then replaces each plane column's explicit mean squared residual with the exact normal-direction variance plus squared centroid distance. Non-plane columns use the existing E2-03 member RMS kernel on the same valid source rows. The Gaussian, graph, spectral and fusion policies are inherited. [Moment kernel](../utils/sp_plane_moment_rms.py) · [Adapter](../scripts/evaluate_sp_e2_plane_moments.py) · [Launcher](../run_e2_07.sh)
 
@@ -29,3 +29,9 @@ bash run_e2_07.sh replay --split val --evaluation "$evaluation_json"
 ~~~
 
 The proposed jobs use eight CPU workers and 12 GiB of RAM with a 30-minute time limit. The earlier held-out phase remains recorded separately.
+
+## Full validation and held-out results
+
+Full validation and independent replay reproduced E2-03 on all 3,999 objects, with identical partition hashes and active masks. Both methods scored 64.048721% instance mIoU. The maximum absolute mean squared residual error was 6.66e-16, and maximum affinity error was 4.44e-16. [Validation handoff](../results/e2/e2_07_plane_moment_rms/e1_07_allgeom_multiscale_late_localoff/seed_42/replay-7497-00f681ed/E2_07_HANDOFF.json)
+
+Held-out job 7753 completed in 1 minute 40 seconds with exit code 0, using the existing verified test prediction cache and E2-03's locked settings. E2-07 reproduced E2-03's ordered partition hashes, instance records and active masks across all 4,111 test objects. Both scored 63.409675% instance mIoU. Known-type point accuracy was 82.355879%. All held-out artifact digests verified. [Held-out handoff](../results/e2/held_out/e2_07-7753/E2_07_HELDOUT_HANDOFF.json)
