@@ -1,0 +1,13 @@
+experiment: E3-01
+run_prefix: e3_01_topology_smoothness
+mode: topology
+reference_id: e2_00_semantic_e1_07_localoff_seed42
+reference_lock: results/e3/reference_lock.json
+reference_lock_sha256: 15c57c64dbd58f62d8ceaa6bb4d38c12c4452dff2ac298f76fa79abb1d834084
+handoff: results/e3/e3_00_boundary_graph_audit/e2_00_semantic_e1_07_localoff_seed42/replay-local-c95097cb/E3_00_HANDOFF.json
+handoff_sha256: 35ddfa26cb86c1199c3e2f1e5ee85721166029e7ba3b22c267baff219ed3e121
+audit_config: configs/e3/e3_00_boundary_graph_audit.yaml
+audit_config_sha256: 43bf3b11114ba9251fc24355ce9b5554d358b677076c249c75b0d83895ff8f6c
+selection_protocol: configs/e3/selection_protocol.yaml
+selection_protocol_sha256: c8b84f245abdb14345778bad80888ddcfe00c61bd5afd6be39b023a420aafc5a
+test_locked: true

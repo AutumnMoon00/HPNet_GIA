@@ -1,0 +1,19 @@
+reference_id: e2_00_semantic_e1_07_localoff_seed42
+reference_lock: results/e3/reference_lock.json
+audit_config: configs/e3/e3_00_boundary_graph_audit.yaml
+selection_ids: results/e1/e1_07_allgeom_multiscale_late_localoff/seed_42/full-6995/manifests/validation_subset.txt
+selection_ids_sha256: 706ca2d1983c6ded18c1b83cf3823af6e71ef9e7bb9355f8cc3988836cbcfefb
+selection_objects: 100
+modes: [topology, boundary_normal]
+gamma: [0.5, 1.0]
+b0: 0.5
+bandwidth_multipliers: [1.0, 1.15, 1.30]
+bandwidths: [0.5, 0.575, 0.65]
+bandwidth_convention: decimal_products_of_saved_b0_and_multipliers_converted_to_float
+bandwidth_control_gamma: 0.0
+max_trials: 15
+metric: mean_object_matched_instance_miou
+tie_tolerance: 0.0005
+tie_break: [smaller_gamma, bandwidth_closest_to_b0, lexical_trial_id]
+shared_operating_points: [gamma_0.5_b0, E3-02_selected]
+test_locked: true

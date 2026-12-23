@@ -1,0 +1,45 @@
+experiment: E3-00
+run_prefix: e3_00_boundary_graph_audit
+reference_id: e2_00_semantic_e1_07_localoff_seed42
+reference_lock: results/e3/reference_lock.json
+e2_handoff: results/e2/E2_00_HANDOFF-audit-7046-20604b6a.json
+e2_handoff_sha256: 42f584ec314c2d022f89505ba4e78be3b289e565a8ddb75cabe8f7d0ceee686c
+e2_reference_sha256: 6a552662902a5dd748b35893053be47f0454b2581f7aef81911e8811b4ad832b
+checkpoint_sha256: 4f4681e22ee5ffdfdc145685e216174adc3ebcc13da5836fd8245c4d48f37d99
+validation_inventory_sha256: 9d4e2fa9a387cd09c78fb42b92e9afe0d1f31f7928f9bc8a0e1a41e9c974a8f6
+validation_ids_sha256: ac608112bae1a7e8816f46b8c4c65c04d090e1f8e4043a6fba6e48194760f7e6
+test_ids_sha256: ebd41ae8529def01e725d0dd5cadc4b5ac14af4f7ce7d0244a0353a40efc4999
+smoke_ids: ['43033', '43654', '42233', '40356', '42418', '41728', '40130', '40122', '40383', '40895', '40952', '42069', '40003', '42057', '40996', '40840', '43309']
+smoke_ids_sha256: fa4c623abb71c2f5b0ee3a064c730060faba8dcb5f70b1925c06e7c0fbf0ee40
+smoke_nodes: 1872
+smoke_points: 170000
+reference_mode: semantic
+b0: 0.5
+selection_protocol: configs/e3/selection_protocol.yaml
+cache_root: data_cache/e3/boundary_v1
+graph_schema: boundary_v1
+graph:
+  k: 8
+  distance_gate_factor: 2.0
+  local_scale: median_positive_knn_distance
+  gate_scale: min_endpoint_scale
+  undirected: union_deduplicated
+  tie_break: original_row_id
+  contact_minimum: 1
+  dtype: float64
+edge:
+  normal_convention: unoriented_abs_dot
+  normal_eps: 1.0e-12
+  angle_sigma_deg: 20.0
+  aggregation: mean_valid_contact_affinity
+  no_valid_contact_policy: topology_weight_one
+spectral:
+  method: topology_scaled_combinatorial_heat
+  diffusion_time: 2.0
+  modes: all
+  eig_tol: 1.0e-8
+  rms_tol: 1.0e-12
+  constant_semantic_scale: 1.0
+  dtype: float64
+replay_tolerance: 1.0e-6
+test_locked: true
